@@ -1,6 +1,17 @@
-# node-order-email-ai-recommendations
+# Node E-commerce: Order Email with AI Recommendations
 
 TypeScript + Express webhook service that verifies Stripe `checkout.session.completed` events, sends order confirmation emails, and adds OpenAI-generated product recommendations from a Prisma-seeded SQLite catalog.
+
+## How It Works
+
+1. Stripe sends event to `POST /api/stripe/webhook`.
+2. App verifies Stripe signature using raw request body and webhook secret.
+3. Non-`checkout.session.completed` events are ignored and duplicate IDs are skipped via in-memory cache.
+4. For valid checkout completion, app fetches Stripe line items and parses order details.
+5. App loads active seeded catalog products from Prisma and asks OpenAI for up to 3 recommendations constrained to that catalog.
+6. If OpenAI fails, app continues with an empty recommendation list.
+7. App sends order confirmation email (order details + optional recommendation section) via Mailtrap with category metadata.
+8. If mail send fails, app logs error and returns `500` so Stripe retries, without crashing the process.
 
 ## Features
 
@@ -113,3 +124,15 @@ Outgoing messages include:
 
 - `category: "order_confirmation"`
 - `X-MT-Category: order_confirmation`
+
+## Project Structure
+
+- `prisma/schema.prisma` - SQLite data model for seeded `Product` catalog
+- `prisma/seed.ts` - catalog seed data used as AI recommendation source
+- `src/config/env.ts` - typed environment validation
+- `src/services/orderParser.ts` - Stripe session + line-item parsing
+- `src/services/recommendationService.ts` - OpenAI recommendations constrained to seeded catalog
+- `src/templates/orderConfirmationEmail.ts` - HTML/text email content with optional recommendations
+- `src/services/mailService.ts` - Mailtrap sender with category headers
+- `src/routes/stripeWebhook.ts` - webhook verification and orchestration flow
+
