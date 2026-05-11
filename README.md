@@ -127,12 +127,30 @@ Outgoing messages include:
 
 ## Project Structure
 
-- `prisma/schema.prisma` - SQLite data model for seeded `Product` catalog
-- `prisma/seed.ts` - catalog seed data used as AI recommendation source
-- `src/config/env.ts` - typed environment validation
-- `src/services/orderParser.ts` - Stripe session + line-item parsing
-- `src/services/recommendationService.ts` - OpenAI recommendations constrained to seeded catalog
-- `src/templates/orderConfirmationEmail.ts` - HTML/text email content with optional recommendations
-- `src/services/mailService.ts` - Mailtrap sender with category headers
-- `src/routes/stripeWebhook.ts` - webhook verification and orchestration flow
+```text
+.
+├── prisma/
+│   ├── schema.prisma             # Product catalog model
+│   └── seed.ts                   # Seeded recommendation source data
+├── src/
+│   ├── app.ts                    # Express app bootstrap
+│   ├── server.ts                 # HTTP server entry
+│   ├── config/
+│   │   └── env.ts                # Typed environment validation
+│   ├── lib/
+│   │   └── prisma.ts             # Prisma client singleton
+│   ├── routes/
+│   │   └── stripeWebhook.ts      # Stripe webhook verification and orchestration
+│   ├── services/
+│   │   ├── processedEventCache.ts # In-memory dedup cache
+│   │   ├── orderParser.ts        # Stripe session + line-item parsing
+│   │   ├── recommendationService.ts # OpenAI recommendations from seeded catalog
+│   │   └── mailService.ts        # Mailtrap sender with category metadata
+│   ├── templates/
+│   │   └── orderConfirmationEmail.ts # HTML/text confirmation template
+│   └── types/
+│       └── order.ts              # Order and recommendation type contracts
+├── README.md
+└── package.json
+```
 
